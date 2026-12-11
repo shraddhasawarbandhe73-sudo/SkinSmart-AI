@@ -20,7 +20,7 @@ button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 .topbar{height:76px;padding:0 5.5%;display:flex;align-items:center;justify-content:space-between;background:#ffffffed;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:23px}
-.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(140deg,var(--pink),var(--purple));display:grid;place-items:center;color:white;font-size:23px}
+.logo{width:48px;height:48px;object-fit:contain;display:block;flex:0 0 48px}
 .brand span{color:var(--pink)}
 nav{display:flex;gap:7px}
 nav a{color:var(--ink);text-decoration:none;font-size:13px;padding:11px 14px;border-radius:30px}
@@ -87,7 +87,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </head>
 <body>
 <header class="topbar">
-<div class="brand"><div class="logo">✿</div><div>SkinSmart <span>AI</span></div></div>
+<div class="brand"><img class="logo" src="logo.png" alt="SkinSmart AI Logo"><div>SkinSmart <span>AI</span></div></div>
 <nav>
 <a href="#home">Home</a><a href="#scanner">Skin Analyzer</a><a href="#products">Products</a><a href="#makeup">Makeup Matcher</a><a href="#offers">Offers</a>
 </nav>
@@ -147,8 +147,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <h3>🧴 Your skin preferences</h3>
 <p>You can also select your known skin type and get general skincare guidance.</p>
 <div class="row">
-<div class="field"><label for="skin">Skin type</label>
-<select id="skin"><option value="Not sure">I'm not sure</option><option>Oily</option><option>Dry</option><option>Combination</option><option>Sensitive</option><option>Normal</option></select>
+<div class="field"><label for="skin">Skin type</label><select id="skin"><option value="Not sure">I'm not sure</option><option>Oily</option><option>Dry</option><option>Combination</option><option>Sensitive</option><option>Normal</option></select>
 </div>
 <div class="field"><label for="concern">Main concern</label>
 <select id="concern"><option>Everyday cleansing</option><option>Dryness</option><option>Oiliness</option><option>Uneven-looking tone</option><option>Sensitivity</option></select>
@@ -209,7 +208,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </section>
 </main>
 <footer class="footer">
-<div><div class="brand"><div class="logo">✿</div><div>SkinSmart <span>AI</span></div></div>
+<div><div class="brand"><img class="logo" src="logo.png" alt="SkinSmart AI Logo"><div>SkinSmart <span>AI</span></div></div>
 <p>Your personal beauty shopping assistant. YouCam AI skin analysis is connected through a secure backend. Product prices shown here are sample demo data.</p></div>
 <div><strong>Built for a smarter routine</strong><p>Skin guidance · Product discovery · Price comparison · Makeup shades</p></div>
 <div>© 2026 SkinSmart AI</div>
@@ -303,8 +302,7 @@ async function fileToBase64(file){
   reader.onerror=()=>reject(new Error('Could not read the selected image.'));
   reader.readAsDataURL(file);
  });
-}
-async function analyzePhoto(){
+}async function analyzePhoto(){
  const file=photoInput.files[0];
  if(!file){toast('Capture a selfie or choose a photo first.');return;}
  if(file.size>8*1024*1024){toast('Please choose an image smaller than 8 MB.');return;}
