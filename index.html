@@ -12,6 +12,7 @@
 <meta property="og:description" content="Understand your skin, explore skincare guidance, discover products and find makeup shades with SkinSmart AI.">
 <meta property="og:url" content="https://shraddhasawarbandhe73-sudo.github.io/SkinSmart-AI/">
 <meta name="twitter:card" content="summary">
+
 <style>
 :root{--pink:#e83286;--purple:#7144c8;--ink:#191633;--muted:#6f6a80;--line:#f1d8eb;--bg:#fff8fd;--mint:#1eaa76;--shadow:0 12px 35px #63316c12}
 *{box-sizing:border-box}
@@ -79,20 +80,41 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 .footer{margin-top:30px;background:#21183d;color:white;padding:28px 5.5%;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .footer p{color:#d4c9e4;font-size:12px;max-width:520px;line-height:1.6}
 .notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
-.toast{position:fixed;bottom:20px;right:20px;background:#21183d;color:white;padding:13px 18px;border-radius:14px;display:none;z-index:10;font-size:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:#21183d;color:white;padding:13px 18px;border-radius:14px;display:none;z-index:100;font-size:13px}
 #camera{background:#21183d;width:100%;max-width:400px;max-height:300px;object-fit:cover;border-radius:16px;margin:12px auto}
+
+/* Firebase Authentication */
+.auth-overlay{display:none;position:fixed;inset:0;background:#191633a8;z-index:1000;align-items:center;justify-content:center;padding:15px}
+.auth-box{background:white;width:100%;max-width:420px;padding:28px;border-radius:22px;box-shadow:0 20px 70px #0003;position:relative;max-height:90vh;overflow-y:auto}
+.auth-close{position:absolute;right:18px;top:14px;background:#fff0f7;color:#a52b69;border-radius:50%;width:32px;height:32px;font-size:20px}
+.auth-box h2{margin:5px 0 8px;font-size:25px}
+.auth-subtitle{font-size:13px;color:var(--muted);margin-bottom:20px}
+.auth-input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin:7px 0 12px;outline:none}
+.auth-input:focus{border-color:var(--pink)}
+.auth-label{font-size:12px;font-weight:800}
+.auth-submit{width:100%;padding:13px;border-radius:12px;background:linear-gradient(110deg,var(--pink),#d51d78);color:white;font-weight:800;margin-top:8px}
+.google-btn{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font-weight:750;margin-top:12px;color:var(--ink)}
+.auth-switch{text-align:center;font-size:13px;margin-top:17px;color:var(--muted)}
+.auth-link{color:#c71c70;font-weight:800;cursor:pointer}
+.auth-divider{text-align:center;color:#999;font-size:12px;margin:13px 0}
+.auth-error{font-size:12px;color:#c62828;margin-top:10px;line-height:1.5}
+.auth-success{font-size:12px;color:#14835a;margin-top:10px;line-height:1.5}
+.account-email{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:12px 0 20px}
+.logout-btn{width:100%;padding:12px;border-radius:12px;background:#fff0f7;color:#b32369;font-weight:800;margin-top:10px}
 @media(max-width:950px){nav{display:none}.hero{grid-template-columns:1fr}.features{grid-template-columns:repeat(2,1fr)}.product-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.topbar{padding:0 4%;height:65px}.brand{font-size:18px}.hero,.section{padding-left:4%;padding-right:4%}.features,.workarea,.product-list{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
 </style>
 </head>
+
 <body>
 <header class="topbar">
 <div class="brand"><img class="logo" src="logo.png" alt="SkinSmart AI Logo"><div>SkinSmart <span>AI</span></div></div>
 <nav>
 <a href="#home">Home</a><a href="#scanner">Skin Analyzer</a><a href="#products">Products</a><a href="#makeup">Makeup Matcher</a><a href="#offers">Offers</a>
 </nav>
-<button class="login" onclick="toast('Login feature will be added in a future update.')">Log in ↗</button>
+<button class="login" id="authHeaderButton" onclick="openAuthModal()">Log in ↗</button>
 </header>
+
 <main id="home">
 <section class="hero">
 <div>
@@ -111,6 +133,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div class="float-card float-b">Your beauty journey<br><b>Scan · Learn · Compare</b></div>
 </div>
 </section>
+
 <section class="section">
 <div class="section-head"><div><h2>Everything beauty, in one place</h2><p>From understanding your skin to shopping smarter.</p></div></div>
 <div class="features">
@@ -120,6 +143,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <article class="card"><div class="icon">♡</div><h3>Makeup Shade Matcher</h3><p>Explore lipstick colours and foundation shade families.</p><a href="#makeup"><button class="mini-btn">Explore shades →</button></a></article>
 </div>
 </section>
+
 <section class="section" id="scanner">
 <div class="section-head">
 <div><h2>Discover your skin profile</h2><p>Use your camera for a live selfie or upload a photo.</p></div>
@@ -143,20 +167,16 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 <button class="primary" style="margin-top:14px;width:100%" onclick="analyzePhoto()">✨ Analyse my skin</button>
 </div>
+
 <div class="card">
 <h3>🧴 Your skin preferences</h3>
 <p>You can also select your known skin type and get general skincare guidance.</p>
 <div class="row">
-<div class="field"><label for="skin">Skin type</label><select id="skin"><option value="Not sure">I'm not sure</option><option>Oily</option><option>Dry</option><option>Combination</option><option>Sensitive</option><option>Normal</option></select>
-</div>
-<div class="field"><label for="concern">Main concern</label>
-<select id="concern"><option>Everyday cleansing</option><option>Dryness</option><option>Oiliness</option><option>Uneven-looking tone</option><option>Sensitivity</option></select>
-</div>
+<div class="field"><label for="skin">Skin type</label><select id="skin"><option value="Not sure">I'm not sure</option><option>Oily</option><option>Dry</option><option>Combination</option><option>Sensitive</option><option>Normal</option></select></div>
+<div class="field"><label for="concern">Main concern</label><select id="concern"><option>Everyday cleansing</option><option>Dryness</option><option>Oiliness</option><option>Uneven-looking tone</option><option>Sensitivity</option></select></div>
 </div>
 <div class="row">
-<div class="field"><label for="budget">Budget per product</label>
-<select id="budget"><option value="300">Under ₹300</option><option value="600">Under ₹600</option><option value="1000">Under ₹1,000</option><option value="2000">Flexible</option></select>
-</div>
+<div class="field"><label for="budget">Budget per product</label><select id="budget"><option value="300">Under ₹300</option><option value="600">Under ₹600</option><option value="1000">Under ₹1,000</option><option value="2000">Flexible</option></select></div>
 </div>
 <button class="primary" style="width:100%;margin-top:16px" onclick="recommend()">Get my suggestions →</button>
 <div id="result" class="result"></div>
@@ -164,6 +184,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 </div>
 </section>
+
 <section class="section" id="products">
 <div class="section-head"><div><h2>Explore skincare picks</h2><p>Example product cards and sample prices.</p></div></div>
 <div class="product-list">
@@ -173,6 +194,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 <p class="notice">Prices and store labels are fictional demo data, not current offers.</p>
 </section>
+
 <section class="section" id="makeup">
 <div class="section-head"><div><h2>Find your makeup shade family</h2><p>Explore colours and undertones.</p></div></div>
 <div class="workarea">
@@ -192,13 +214,12 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div class="card">
 <h3>🎨 Foundation shade guide</h3>
 <p>Choose an undertone to explore.</p>
-<div class="field"><label for="undertone">Undertone</label>
-<select id="undertone" onchange="showUndertone()"><option value="Warm">Warm / golden</option><option value="Cool">Cool / pink</option><option value="Neutral">Neutral</option><option value="Unsure">Not sure yet</option></select>
-</div>
+<div class="field"><label for="undertone">Undertone</label><select id="undertone" onchange="showUndertone()"><option value="Warm">Warm / golden</option><option value="Cool">Cool / pink</option><option value="Neutral">Neutral</option><option value="Unsure">Not sure yet</option></select></div>
 <div id="undertoneResult" class="result" style="display:block">Try comparing warm/golden shade families in natural light.</div>
 </div>
 </div>
 </section>
+
 <section class="section" id="offers">
 <div class="card" style="background:linear-gradient(120deg,#ffe5f2,#f0e7ff)">
 <div class="eyebrow">✦ SHOP SMARTER</div>
@@ -207,13 +228,69 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 </section>
 </main>
+
 <footer class="footer">
 <div><div class="brand"><img class="logo" src="logo.png" alt="SkinSmart AI Logo"><div>SkinSmart <span>AI</span></div></div>
 <p>Your personal beauty shopping assistant. YouCam AI skin analysis is connected through a secure backend. Product prices shown here are sample demo data.</p></div>
 <div><strong>Built for a smarter routine</strong><p>Skin guidance · Product discovery · Price comparison · Makeup shades</p></div>
 <div>© 2026 SkinSmart AI</div>
 </footer>
+
 <div id="toast" class="toast" role="status"></div>
+
+<!-- Firebase Authentication Modal -->
+<div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuthModal()">
+<div class="auth-box">
+<button class="auth-close" onclick="closeAuthModal()">×</button>
+
+<div id="loginView">
+<h2>Welcome Back! 💗</h2>
+<p class="auth-subtitle">Login to your SkinSmart AI account.</p>
+<form id="loginForm">
+<label class="auth-label">Email Address</label>
+<input class="auth-input" type="email" id="loginEmail" placeholder="Enter your email" required>
+<label class="auth-label">Password</label>
+<input class="auth-input" type="password" id="loginPassword" placeholder="Enter your password" required>
+<button class="auth-submit" type="submit">Login</button>
+</form>
+<div class="auth-error" id="loginError"></div>
+<div class="auth-divider">OR</div>
+<button class="google-btn" onclick="googleLogin()">🌐 Continue with Google</button>
+<div class="auth-switch"><span class="auth-link" onclick="forgotPassword()">Forgot Password?</span></div>
+<div class="auth-switch">Don't have an account? <span class="auth-link" onclick="showAuthView('signup')">Sign Up</span></div>
+</div>
+
+<div id="signupView" style="display:none">
+<h2>Create Account ✨</h2>
+<p class="auth-subtitle">Join SkinSmart AI today.</p>
+<form id="signupForm">
+<label class="auth-label">Full Name</label>
+<input class="auth-input" type="text" id="signupName" placeholder="Enter your full name" required>
+<label class="auth-label">Email Address</label>
+<input class="auth-input" type="email" id="signupEmail" placeholder="Enter your email" required>
+<label class="auth-label">Password</label>
+<input class="auth-input" type="password" id="signupPassword" placeholder="Minimum 6 characters" minlength="6" required>
+<label class="auth-label">Confirm Password</label>
+<input class="auth-input" type="password" id="confirmPassword" placeholder="Confirm your password" minlength="6" required>
+<button class="auth-submit" type="submit">Create Account</button>
+</form>
+<div class="auth-error" id="signupError"></div>
+<div class="auth-divider">OR</div>
+<button class="google-btn" onclick="googleLogin()">🌐 Sign Up with Google</button>
+<div class="auth-switch">Already have an account? <span class="auth-link" onclick="showAuthView('login')">Login</span></div>
+</div>
+
+<div id="accountView" style="display:none">
+<h2>Your Account 💗</h2>
+<p class="auth-subtitle">You are logged in to SkinSmart AI.</p>
+<strong id="accountName"></strong>
+<div class="account-email" id="accountEmail"></div>
+<button class="logout-btn" onclick="logoutUser()">Logout</button>
+</div>
+
+</div>
+</div>
+
 <script>
 const API_BASE='https://skinsmart-ai-backend.shraddhasawarbandhe73.workers.dev';
 const photoInput=document.getElementById('photo');
@@ -230,6 +307,7 @@ function showPreview(dataUrl){
  const img=document.getElementById('preview');
  img.src=dataUrl;img.style.display='block';
 }
+
 photoInput.addEventListener('change',()=>{
  const file=photoInput.files[0];if(!file)return;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
@@ -240,6 +318,7 @@ photoInput.addEventListener('change',()=>{
  reader.onload=e=>showPreview(e.target.result);
  reader.readAsDataURL(file);
 });
+
 async function startCamera(){
  try{
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
@@ -260,6 +339,7 @@ async function startCamera(){
   toast('Could not open camera: '+error.message);
  }
 }
+
 function stopCamera(){
  if(cameraStream){
   cameraStream.getTracks().forEach(track=>track.stop());
@@ -270,6 +350,7 @@ function stopCamera(){
  const btn=document.getElementById('captureBtn');
  if(btn)btn.style.display='none';
 }
+
 function capturePhoto(){
  const video=document.getElementById('camera');
  if(!cameraStream||!video.videoWidth){
@@ -295,6 +376,7 @@ function capturePhoto(){
   toast('Selfie captured. Press Analyse my skin.');
  },'image/jpeg',0.86);
 }
+
 async function fileToBase64(file){
  return await new Promise((resolve,reject)=>{
   const reader=new FileReader();
@@ -302,7 +384,9 @@ async function fileToBase64(file){
   reader.onerror=()=>reject(new Error('Could not read the selected image.'));
   reader.readAsDataURL(file);
  });
-}async function analyzePhoto(){
+}
+
+async function analyzePhoto(){
  const file=photoInput.files[0];
  if(!file){toast('Capture a selfie or choose a photo first.');return;}
  if(file.size>8*1024*1024){toast('Please choose an image smaller than 8 MB.');return;}
@@ -356,23 +440,23 @@ async function fileToBase64(file){
  }
  resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
 function renderAnalysis(data){
  const box=document.getElementById('result');
  box.innerHTML='';
  const heading=document.createElement('strong');
  heading.textContent='✨ YouCam AI Skin Analysis Result';
  box.appendChild(heading);
-
  const details=data.data?.results||data.results||data.data||data;
  const pre=document.createElement('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto';
  pre.textContent=JSON.stringify(details,null,2);
  box.appendChild(pre);
-
  const note=document.createElement('p');
  note.textContent='This result is for cosmetic skincare information only. It is not a medical diagnosis.';
  box.appendChild(note);
 }
+
 function recommend(){
  const skin=document.getElementById('skin').value;
  const concern=document.getElementById('concern').value;
@@ -392,6 +476,7 @@ function recommend(){
  box.style.display='block';
  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+
 document.querySelectorAll('#lipshades .shade').forEach(button=>{
  button.addEventListener('click',()=>{
   document.querySelectorAll('#lipshades .shade').forEach(item=>item.classList.remove('selected'));
@@ -399,6 +484,7 @@ document.querySelectorAll('#lipshades .shade').forEach(button=>{
   document.getElementById('shadeResult').textContent='Selected lipstick family: '+button.dataset.name;
  });
 });
+
 function showUndertone(){
  const value=document.getElementById('undertone').value;
  const tips={
@@ -409,12 +495,184 @@ function showUndertone(){
  };
  document.getElementById('undertoneResult').textContent=tips[value];
 }
-</script><!-- Cloudflare Web Analytics -->
+</script>
+
+<!-- Firebase Authentication -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ GoogleAuthProvider,
+ signInWithPopup,
+ sendPasswordResetEmail,
+ updateProfile,
+ onAuthStateChanged,
+ signOut,
+ setPersistence,
+ browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCsJ6mo4GcDjIilcjTU1svIz0qCo-m5jhk",
+ authDomain: "skinsmart-ai-b41a0.firebaseapp.com",
+ projectId: "skinsmart-ai-b41a0",
+ storageBucket: "skinsmart-ai-b41a0.firebasestorage.app",
+ messagingSenderId: "886537581460",
+ appId: "1:886537581460:web:3daa54826767af68ad9581",
+ measurementId: "G-TCZWX8NN4C"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({prompt:"select_account"});
+
+await setPersistence(auth,browserLocalPersistence);
+
+const overlay=document.getElementById('authOverlay');
+
+window.openAuthModal=function(){
+ overlay.style.display='flex';
+ if(auth.currentUser){
+  showAuthView('account');
+ }else{
+  showAuthView('login');
+ }
+};
+
+window.closeAuthModal=function(){
+ overlay.style.display='none';
+};
+
+window.showAuthView=function(view){
+ document.getElementById('loginView').style.display=view==='login'?'block':'none';
+ document.getElementById('signupView').style.display=view==='signup'?'block':'none';
+ document.getElementById('accountView').style.display=view==='account'?'block':'none';
+ document.getElementById('loginError').textContent='';
+ document.getElementById('signupError').textContent='';
+};
+
+function friendlyError(error){
+ const messages={
+  'auth/email-already-in-use':'This email is already registered. Please login.',
+  'auth/invalid-email':'Please enter a valid email address.',
+  'auth/weak-password':'Password should contain at least 6 characters.',
+  'auth/invalid-credential':'Incorrect email or password.',
+  'auth/user-not-found':'No account found with this email.',
+  'auth/wrong-password':'Incorrect password.',
+  'auth/popup-closed-by-user':'Google login window was closed.',
+  'auth/popup-blocked':'Allow popups in your browser and try again.',
+  'auth/unauthorized-domain':'This website domain is not authorized in Firebase.',
+  'auth/network-request-failed':'Network error. Please check your internet connection.',
+  'auth/too-many-requests':'Too many attempts. Please try again later.'
+ };
+ return messages[error.code]||error.message||'Something went wrong. Please try again.';
+}
+
+document.getElementById('signupForm').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const name=document.getElementById('signupName').value.trim();
+ const email=document.getElementById('signupEmail').value.trim();
+ const password=document.getElementById('signupPassword').value;
+ const confirm=document.getElementById('confirmPassword').value;
+ const errorBox=document.getElementById('signupError');
+
+ errorBox.textContent='';
+
+ if(password!==confirm){
+  errorBox.textContent='Passwords do not match.';
+  return;
+ }
+
+ try{
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(result.user,{displayName:name});
+  await result.user.reload();
+  toast('Account created successfully!');
+  showAuthView('account');
+ }catch(error){
+  errorBox.textContent=friendlyError(error);
+ }
+});
+
+document.getElementById('loginForm').addEventListener('submit',async(event)=>{
+ event.preventDefault();
+ const email=document.getElementById('loginEmail').value.trim();
+ const password=document.getElementById('loginPassword').value;
+ const errorBox=document.getElementById('loginError');
+
+ errorBox.textContent='';
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+  toast('Login successful!');
+  showAuthView('account');
+ }catch(error){
+  errorBox.textContent=friendlyError(error);
+ }
+});
+
+window.googleLogin=async function(){
+ try{
+  await signInWithPopup(auth,googleProvider);
+  toast('Google login successful!');
+  showAuthView('account');
+ }catch(error){
+  document.getElementById('loginError').textContent=friendlyError(error);
+  document.getElementById('signupError').textContent=friendlyError(error);
+ }
+};
+
+window.forgotPassword=async function(){
+ const email=document.getElementById('loginEmail').value.trim();
+
+ if(!email){
+  document.getElementById('loginError').textContent='Please enter your email address first.';
+  return;
+ }
+
+ try{
+  await sendPasswordResetEmail(auth,email);
+  document.getElementById('loginError').textContent='Password reset email sent. Check your inbox.';
+  document.getElementById('loginError').className='auth-success';
+ }catch(error){
+  document.getElementById('loginError').textContent=friendlyError(error);
+ }
+};
+
+window.logoutUser=async function(){
+ try{
+  await signOut(auth);
+  toast('You have been logged out.');
+  closeAuthModal();
+ }catch(error){
+  toast(friendlyError(error));
+ }
+};
+
+onAuthStateChanged(auth,(user)=>{
+ const button=document.getElementById('authHeaderButton');
+
+ if(user){
+  button.textContent=user.displayName||'My Account';
+  document.getElementById('accountName').textContent=user.displayName||'SkinSmart AI User';
+  document.getElementById('accountEmail').textContent=user.email||'';
+ }else{
+  button.textContent='Log in ↗';
+ }
+});
+</script>
+
+<!-- Cloudflare Web Analytics -->
 <script
-  defer
-  src="https://static.cloudflareinsights.com/beacon.min.js"
-  data-cf-beacon='{"token": "2f0c980de68e4f9c82910f8b916dc3d1"}'>
+ defer
+ src="https://static.cloudflareinsights.com/beacon.min.js"
+ data-cf-beacon='{"token": "2f0c980de68e4f9c82910f8b916dc3d1"}'>
 </script>
 <!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>
