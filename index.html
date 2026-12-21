@@ -80,29 +80,33 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 .footer{margin-top:30px;background:#21183d;color:white;padding:28px 5.5%;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .footer p{color:#d4c9e4;font-size:12px;max-width:520px;line-height:1.6}
 .notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:14px}
-.toast{position:fixed;bottom:20px;right:20px;background:#21183d;color:white;padding:13px 18px;border-radius:14px;display:none;z-index:100;font-size:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:#21183d;color:white;padding:13px 18px;border-radius:14px;display:none;z-index:10;font-size:13px}
 #camera{background:#21183d;width:100%;max-width:400px;max-height:300px;object-fit:cover;border-radius:16px;margin:12px auto}
-
-/* Firebase Authentication */
-.auth-overlay{display:none;position:fixed;inset:0;background:#191633a8;z-index:1000;align-items:center;justify-content:center;padding:15px}
-.auth-box{background:white;width:100%;max-width:420px;padding:28px;border-radius:22px;box-shadow:0 20px 70px #0003;position:relative;max-height:90vh;overflow-y:auto}
-.auth-close{position:absolute;right:18px;top:14px;background:#fff0f7;color:#a52b69;border-radius:50%;width:32px;height:32px;font-size:20px}
-.auth-box h2{margin:5px 0 8px;font-size:25px}
-.auth-subtitle{font-size:13px;color:var(--muted);margin-bottom:20px}
-.auth-input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin:7px 0 12px;outline:none}
-.auth-input:focus{border-color:var(--pink)}
-.auth-label{font-size:12px;font-weight:800}
-.auth-submit{width:100%;padding:13px;border-radius:12px;background:linear-gradient(110deg,var(--pink),#d51d78);color:white;font-weight:800;margin-top:8px}
-.google-btn{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;font-weight:750;margin-top:12px;color:var(--ink)}
-.auth-switch{text-align:center;font-size:13px;margin-top:17px;color:var(--muted)}
-.auth-link{color:#c71c70;font-weight:800;cursor:pointer}
-.auth-divider{text-align:center;color:#999;font-size:12px;margin:13px 0}
-.auth-error{font-size:12px;color:#c62828;margin-top:10px;line-height:1.5}
-.auth-success{font-size:12px;color:#14835a;margin-top:10px;line-height:1.5}
-.account-email{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:12px 0 20px}
-.logout-btn{width:100%;padding:12px;border-radius:12px;background:#fff0f7;color:#b32369;font-weight:800;margin-top:10px}
 @media(max-width:950px){nav{display:none}.hero{grid-template-columns:1fr}.features{grid-template-columns:repeat(2,1fr)}.product-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.topbar{padding:0 4%;height:65px}.brand{font-size:18px}.hero,.section{padding-left:4%;padding-right:4%}.features,.workarea,.product-list{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}}
+
+/* Firebase authentication modal */
+.auth-overlay{position:fixed;inset:0;background:#191633a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:1000}
+.auth-overlay.open{display:flex}
+.auth-modal{width:100%;max-width:440px;max-height:90vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 25px 80px #19163340;position:relative}
+.auth-close{position:absolute;right:16px;top:12px;background:#fff0f7;color:#9d2865;border-radius:50%;width:34px;height:34px;font-size:21px}
+.auth-modal h2{margin:4px 38px 7px 0;font-size:25px}
+.auth-sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
+.auth-field{margin:12px 0}
+.auth-field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.auth-field input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;outline:none;background:#fff}
+.auth-field input:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e8328618}
+.auth-submit,.google-btn{width:100%;padding:13px;border-radius:13px;font-weight:800;margin-top:10px}
+.auth-submit{color:#fff;background:linear-gradient(110deg,var(--pink),#d51d78)}
+.google-btn{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.auth-switch{text-align:center;color:var(--muted);font-size:13px;margin:17px 0 0}
+.auth-link{background:none;color:#c32073;font-weight:800;padding:4px}
+.auth-error{display:none;margin-top:12px;padding:10px 12px;background:#fff0f0;border:1px solid #ffd0d0;border-radius:11px;color:#a12828;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.auth-divider{display:flex;align-items:center;gap:10px;color:#9b94a7;font-size:11px;margin-top:14px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}
+.auth-account{padding:14px;background:#fff8fd;border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow-wrap:anywhere}
+.auth-account strong,.auth-account span{display:block}.auth-account span{font-size:13px;color:var(--muted);margin-top:5px}
+@media(max-width:480px){.auth-modal{padding:22px 18px}.auth-modal h2{font-size:22px}}
 </style>
 </head>
 
@@ -112,7 +116,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <nav>
 <a href="#home">Home</a><a href="#scanner">Skin Analyzer</a><a href="#products">Products</a><a href="#makeup">Makeup Matcher</a><a href="#offers">Offers</a>
 </nav>
-<button class="login" id="authHeaderButton" onclick="openAuthModal()">Log in ↗</button>
+<button class="login" id="authOpenBtn" type="button" onclick="window.openAuthModal()">Sign up / Log in ↗</button>
 </header>
 
 <main id="home">
@@ -149,6 +153,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div><h2>Discover your skin profile</h2><p>Use your camera for a live selfie or upload a photo.</p></div>
 <span class="badge">YOUCAM AI SKIN ANALYSIS</span>
 </div>
+
 <div class="workarea">
 <div class="card">
 <h3>📸 Live Face Scan</h3>
@@ -211,10 +216,13 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 <div class="result" id="shadeResult" style="display:block">Selected lipstick family: <strong>Rose Pink</strong></div>
 </div>
+
 <div class="card">
 <h3>🎨 Foundation shade guide</h3>
 <p>Choose an undertone to explore.</p>
-<div class="field"><label for="undertone">Undertone</label><select id="undertone" onchange="showUndertone()"><option value="Warm">Warm / golden</option><option value="Cool">Cool / pink</option><option value="Neutral">Neutral</option><option value="Unsure">Not sure yet</option></select></div>
+<div class="field"><label for="undertone">Undertone</label>
+<select id="undertone" onchange="showUndertone()"><option value="Warm">Warm / golden</option><option value="Cool">Cool / pink</option><option value="Neutral">Neutral</option><option value="Unsure">Not sure yet</option></select>
+</div>
 <div id="undertoneResult" class="result" style="display:block">Try comparing warm/golden shade families in natural light.</div>
 </div>
 </div>
@@ -236,60 +244,48 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div>© 2026 SkinSmart AI</div>
 </footer>
 
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle" onclick="if(event.target===this)window.closeAuthModal()">
+<div class="auth-modal">
+<button class="auth-close" type="button" aria-label="Close" onclick="window.closeAuthModal()">×</button>
+
+<section id="authSignupView">
+<h2 id="authTitle">Create your account</h2>
+<p class="auth-sub">Join SkinSmart AI to keep your account experience in one place.</p>
+<form id="authSignupForm">
+<div class="auth-field"><label for="signupName">Full name</label><input id="signupName" type="text" autocomplete="name" required maxlength="80" placeholder="Enter your full name"></div>
+<div class="auth-field"><label for="signupEmail">Email address</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="auth-field"><label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters"></div>
+<div class="auth-field"><label for="signupConfirm">Confirm password</label><input id="signupConfirm" type="password" autocomplete="new-password" minlength="6" required placeholder="Enter password again"></div>
+<button class="auth-submit" type="submit">Create account</button>
+</form>
+<div class="auth-divider">OR</div>
+<button class="google-btn" type="button" onclick="window.handleGoogleAuth()">Continue with Google</button>
+<p class="auth-switch">Already have an account? <button class="auth-link" type="button" onclick="window.showAuthView('login')">Log in</button></p>
+</section>
+
+<section id="authLoginView" style="display:none">
+<h2>Welcome back</h2><p class="auth-sub">Log in to your SkinSmart AI account.</p>
+<form id="authLoginForm">
+<div class="auth-field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+<div class="auth-field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></div>
+<button class="auth-submit" type="submit">Log in</button>
+</form>
+<p class="auth-switch" style="text-align:right;margin-top:8px"><button class="auth-link" type="button" onclick="window.handleForgotPassword()">Forgot password?</button></p>
+<div class="auth-divider">OR</div>
+<button class="google-btn" type="button" onclick="window.handleGoogleAuth()">Continue with Google</button>
+<p class="auth-switch">New to SkinSmart AI? <button class="auth-link" type="button" onclick="window.showAuthView('signup')">Create account</button></p>
+</section>
+
+<section id="authAccountView" style="display:none">
+<h2>Your account</h2><p class="auth-sub">You are signed in to SkinSmart AI.</p>
+<div class="auth-account"><strong id="authUserName">SkinSmart AI user</strong><span id="authUserEmail"></span></div>
+<button class="auth-submit" type="button" onclick="window.handleLogout()">Log out</button>
+</section>
+<div class="auth-error" id="authError" role="alert"></div>
+</div>
+</div>
+
 <div id="toast" class="toast" role="status"></div>
-
-<!-- Firebase Authentication Modal -->
-<div class="auth-overlay" id="authOverlay" onclick="if(event.target===this)closeAuthModal()">
-<div class="auth-box">
-<button class="auth-close" onclick="closeAuthModal()">×</button>
-
-<div id="loginView">
-<h2>Welcome Back! 💗</h2>
-<p class="auth-subtitle">Login to your SkinSmart AI account.</p>
-<form id="loginForm">
-<label class="auth-label">Email Address</label>
-<input class="auth-input" type="email" id="loginEmail" placeholder="Enter your email" required>
-<label class="auth-label">Password</label>
-<input class="auth-input" type="password" id="loginPassword" placeholder="Enter your password" required>
-<button class="auth-submit" type="submit">Login</button>
-</form>
-<div class="auth-error" id="loginError"></div>
-<div class="auth-divider">OR</div>
-<button class="google-btn" onclick="googleLogin()">🌐 Continue with Google</button>
-<div class="auth-switch"><span class="auth-link" onclick="forgotPassword()">Forgot Password?</span></div>
-<div class="auth-switch">Don't have an account? <span class="auth-link" onclick="showAuthView('signup')">Sign Up</span></div>
-</div>
-
-<div id="signupView" style="display:none">
-<h2>Create Account ✨</h2>
-<p class="auth-subtitle">Join SkinSmart AI today.</p>
-<form id="signupForm">
-<label class="auth-label">Full Name</label>
-<input class="auth-input" type="text" id="signupName" placeholder="Enter your full name" required>
-<label class="auth-label">Email Address</label>
-<input class="auth-input" type="email" id="signupEmail" placeholder="Enter your email" required>
-<label class="auth-label">Password</label>
-<input class="auth-input" type="password" id="signupPassword" placeholder="Minimum 6 characters" minlength="6" required>
-<label class="auth-label">Confirm Password</label>
-<input class="auth-input" type="password" id="confirmPassword" placeholder="Confirm your password" minlength="6" required>
-<button class="auth-submit" type="submit">Create Account</button>
-</form>
-<div class="auth-error" id="signupError"></div>
-<div class="auth-divider">OR</div>
-<button class="google-btn" onclick="googleLogin()">🌐 Sign Up with Google</button>
-<div class="auth-switch">Already have an account? <span class="auth-link" onclick="showAuthView('login')">Login</span></div>
-</div>
-
-<div id="accountView" style="display:none">
-<h2>Your Account 💗</h2>
-<p class="auth-subtitle">You are logged in to SkinSmart AI.</p>
-<strong id="accountName"></strong>
-<div class="account-email" id="accountEmail"></div>
-<button class="logout-btn" onclick="logoutUser()">Logout</button>
-</div>
-
-</div>
-</div>
 
 <script>
 const API_BASE='https://skinsmart-ai-backend.shraddhasawarbandhe73.workers.dev';
@@ -386,34 +382,68 @@ async function fileToBase64(file){
  });
 }
 
+/* FIXED YOUCAM API CONNECTION */
 async function analyzePhoto(){
  const file=photoInput.files[0];
- if(!file){toast('Capture a selfie or choose a photo first.');return;}
- if(file.size>8*1024*1024){toast('Please choose an image smaller than 8 MB.');return;}
+
+ if(!file){
+  toast('Capture a selfie or choose a photo first.');
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  toast('Please choose an image smaller than 8 MB.');
+  return;
+ }
 
  const resultBox=document.getElementById('result');
  resultBox.style.display='block';
  resultBox.textContent='Uploading photo and starting YouCam AI analysis...';
+
  try{
   const image_base64=await fileToBase64(file);
+
+  /* Worker expects JSON: image_base64 and mime_type */
   const response=await fetch(API_BASE+'/analyze',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({image_base64:image_base64,mime_type:file.type})
+   body:JSON.stringify({
+    image_base64:image_base64,
+    mime_type:file.type
+   })
   });
+
   const data=await response.json();
-  if(!response.ok)throw new Error(data.message||data.error||'Could not start analysis.');
-  if(!data.task_id)throw new Error(data.message||'Task ID was not returned.');
+
+  if(!response.ok){
+   throw new Error(data.message||data.error||'Could not start analysis.');
+  }
+
+  if(!data.task_id){
+   throw new Error(data.message||'Task ID was not returned.');
+  }
+
   resultBox.textContent='YouCam AI is analysing your photo. Please wait...';
+
   let finalResult=null;
   let finished=false;
 
+  /* Check analysis result using the Worker result route */
   for(let attempt=0;attempt<30;attempt++){
    await new Promise(resolve=>setTimeout(resolve,3000));
-   const pollResponse=await fetch(API_BASE+'/result?task_id='+encodeURIComponent(data.task_id));
+
+   const pollResponse=await fetch(
+    API_BASE+'/result?task_id='+encodeURIComponent(data.task_id)
+   );
+
    const pollData=await pollResponse.json();
-   if(!pollResponse.ok)throw new Error(pollData.message||pollData.error||'Could not get analysis result.');
+
+   if(!pollResponse.ok){
+    throw new Error(pollData.message||pollData.error||'Could not get analysis result.');
+   }
+
    finalResult=pollData;
+
    const status=String(
     pollData.task_status||
     pollData.data?.task_status||
@@ -422,36 +452,51 @@ async function analyzePhoto(){
    ).toLowerCase();
 
    if(['success','completed','completed_success'].includes(status)){
-    finished=true;break;
+    finished=true;
+    break;
    }
+
    if(['error','failed','completed_error'].includes(status)){
     throw new Error(pollData.message||pollData.error||'YouCam analysis failed. Try another photo.');
    }
   }
-  if(!finished)throw new Error('Analysis is taking longer than expected. Please try again.');
+
+  if(!finished){
+   throw new Error('Analysis is taking longer than expected. Please try again.');
+  }
+
   renderAnalysis(finalResult);
+
  }catch(error){
   resultBox.innerHTML='';
+
   const heading=document.createElement('strong');
   heading.textContent='Skin analysis could not be completed.';
+
   const message=document.createElement('p');
   message.textContent=error.message+' Please check that the Cloudflare Worker is deployed and YOUCAM_API_KEY is saved as a secret.';
+
   resultBox.append(heading,message);
  }
+
  resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function renderAnalysis(data){
  const box=document.getElementById('result');
  box.innerHTML='';
+
  const heading=document.createElement('strong');
  heading.textContent='✨ YouCam AI Skin Analysis Result';
  box.appendChild(heading);
+
  const details=data.data?.results||data.results||data.data||data;
+
  const pre=document.createElement('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto';
  pre.textContent=JSON.stringify(details,null,2);
  box.appendChild(pre);
+
  const note=document.createElement('p');
  note.textContent='This result is for cosmetic skincare information only. It is not a medical diagnosis.';
  box.appendChild(note);
@@ -462,17 +507,21 @@ function recommend(){
  const concern=document.getElementById('concern').value;
  const budget=Number(document.getElementById('budget').value);
  let message='';
+
  if(skin==='Not sure')message='Consider a gentle, fragrance-free cleanser and observe how your skin feels after washing.';
  else if(skin==='Sensitive')message='Explore gentle, fragrance-free products and patch-test new products.';
  else if(skin==='Dry')message='Explore gentle cleansers and moisturisers with hydrating ingredients such as glycerin or ceramides.';
  else if(skin==='Oily')message='Explore gentle cleansers and lightweight moisturisers. Avoid harsh over-washing.';
  else if(skin==='Combination')message='Explore a gentle cleanser and lightweight moisturiser.';
  else message='Explore a gentle cleanser, moisturiser and daily broad-spectrum sunscreen.';
+
  const budgetText=budget===2000?'Flexible':'Up to ₹'+budget;
  const box=document.getElementById('result');
+
  box.innerHTML=message+'<br><br><strong>Your concern:</strong> '+concern+
  '<br><strong>Budget:</strong> '+budgetText+
  '<br><br>These are general suggestions, not a diagnosis or guaranteed product match.';
+
  box.style.display='block';
  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -487,35 +536,30 @@ document.querySelectorAll('#lipshades .shade').forEach(button=>{
 
 function showUndertone(){
  const value=document.getElementById('undertone').value;
+
  const tips={
   Warm:'Try comparing warm/golden shade families in natural light.',
   Cool:'Try comparing cool/pink shade families in natural light.',
   Neutral:'Try comparing neutral shade families in natural light.',
   Unsure:'Try swatching a few undertones along your jawline in natural light.'
  };
+
  document.getElementById('undertoneResult').textContent=tips[value];
 }
 </script>
 
-<!-- Firebase Authentication -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- GoogleAuthProvider,
- signInWithPopup,
- sendPasswordResetEmail,
- updateProfile,
- onAuthStateChanged,
- signOut,
- setPersistence,
- browserLocalPersistence
+ getAuth, setPersistence, browserLocalPersistence,
+ createUserWithEmailAndPassword, signInWithEmailAndPassword,
+ GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail,
+ updateProfile, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyCsJ6mo4GcDjIilcjTU1svIz0qCo-m5jhk",
+ apiKey: "AIzaSyCs6Jmo4GcDjIilcjTU1svIz0qCo-m5jhk",
  authDomain: "skinsmart-ai-b41a0.firebaseapp.com",
  projectId: "skinsmart-ai-b41a0",
  storageBucket: "skinsmart-ai-b41a0.firebasestorage.app",
@@ -526,142 +570,197 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
 const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({prompt:"select_account"});
+const overlay = document.getElementById('authOverlay');
+const errorBox = document.getElementById('authError');
+let currentUser = null;
 
-await setPersistence(auth,browserLocalPersistence);
-
-const overlay=document.getElementById('authOverlay');
-
-window.openAuthModal=function(){
- overlay.style.display='flex';
- if(auth.currentUser){
-  showAuthView('account');
- }else{
-  showAuthView('login');
- }
-};
-
-window.closeAuthModal=function(){
- overlay.style.display='none';
-};
-
-window.showAuthView=function(view){
- document.getElementById('loginView').style.display=view==='login'?'block':'none';
- document.getElementById('signupView').style.display=view==='signup'?'block':'none';
- document.getElementById('accountView').style.display=view==='account'?'block':'none';
- document.getElementById('loginError').textContent='';
- document.getElementById('signupError').textContent='';
-};
-
-function friendlyError(error){
- const messages={
-  'auth/email-already-in-use':'This email is already registered. Please login.',
-  'auth/invalid-email':'Please enter a valid email address.',
-  'auth/weak-password':'Password should contain at least 6 characters.',
-  'auth/invalid-credential':'Incorrect email or password.',
-  'auth/user-not-found':'No account found with this email.',
-  'auth/wrong-password':'Incorrect password.',
-  'auth/popup-closed-by-user':'Google login window was closed.',
-  'auth/popup-blocked':'Allow popups in your browser and try again.',
-  'auth/unauthorized-domain':'This website domain is not authorized in Firebase.',
-  'auth/network-request-failed':'Network error. Please check your internet connection.',
-  'auth/too-many-requests':'Too many attempts. Please try again later.'
- };
- return messages[error.code]||error.message||'Something went wrong. Please try again.';
+function showError(message){
+ errorBox.textContent=message;
+ errorBox.style.display='block';
 }
 
-document.getElementById('signupForm').addEventListener('submit',async(event)=>{
+function clearError(){
+ errorBox.textContent='';
+ errorBox.style.display='none';
+}
+
+function authMessage(error){
+ const code=error?.code||'';
+
+ const messages={
+  'auth/email-already-in-use':'This email is already registered. Please log in.',
+  'auth/invalid-email':'Please enter a valid email address.',
+  'auth/weak-password':'Password must be at least 6 characters.',
+  'auth/invalid-credential':'Email or password is incorrect.',
+  'auth/user-not-found':'No account found with this email.',
+  'auth/wrong-password':'Email or password is incorrect.',
+  'auth/popup-closed-by-user':'Google sign-in was cancelled.',
+  'auth/popup-blocked':'Your browser blocked the Google sign-in popup. Allow popups and try again.',
+  'auth/unauthorized-domain':'This website domain is not authorised in Firebase Authentication settings.'
+ };
+
+ return messages[code]||error?.message||'Something went wrong. Please try again.';
+}
+
+function notify(message){
+ const t=document.getElementById('toast');
+
+ if(t){
+  t.textContent=message;
+  t.style.display='block';
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>t.style.display='none',3500);
+ }
+}
+
+window.openAuthModal=()=>{
+ clearError();
+ overlay.classList.add('open');
+
+ if(currentUser)window.showAuthView('account');
+ else window.showAuthView('signup');
+};
+
+window.closeAuthModal=()=>overlay.classList.remove('open');
+
+window.showAuthView=(view)=>{
+ clearError();
+
+ document.getElementById('authSignupView').style.display=view==='signup'?'block':'none';
+ document.getElementById('authLoginView').style.display=view==='login'?'block':'none';
+ document.getElementById('authAccountView').style.display=view==='account'?'block':'none';
+};
+
+try{
+ await setPersistence(auth,browserLocalPersistence);
+}catch(error){
+ console.error('Firebase persistence setup:',error);
+}
+
+document.getElementById('authSignupForm').addEventListener('submit',async(event)=>{
  event.preventDefault();
+ clearError();
+
  const name=document.getElementById('signupName').value.trim();
  const email=document.getElementById('signupEmail').value.trim();
  const password=document.getElementById('signupPassword').value;
- const confirm=document.getElementById('confirmPassword').value;
- const errorBox=document.getElementById('signupError');
+ const confirm=document.getElementById('signupConfirm').value;
 
- errorBox.textContent='';
-
- if(password!==confirm){
-  errorBox.textContent='Passwords do not match.';
+ if(!name){
+  showError('Please enter your full name.');
   return;
  }
 
+ if(password!==confirm){
+  showError('Passwords do not match.');
+  return;
+ }
+
+ if(password.length<6){
+  showError('Password must be at least 6 characters.');
+  return;
+ }
+
+ const button=event.submitter;
+ button.disabled=true;
+ button.textContent='Creating account...';
+
  try{
-  const result=await createUserWithEmailAndPassword(auth,email,password);
-  await updateProfile(result.user,{displayName:name});
-  await result.user.reload();
-  toast('Account created successfully!');
-  showAuthView('account');
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(credential.user,{displayName:name});
+  notify('Your SkinSmart AI account has been created.');
+  window.closeAuthModal();
  }catch(error){
-  errorBox.textContent=friendlyError(error);
+  showError(authMessage(error));
+ }finally{
+  button.disabled=false;
+  button.textContent='Create account';
  }
 });
 
-document.getElementById('loginForm').addEventListener('submit',async(event)=>{
+document.getElementById('authLoginForm').addEventListener('submit',async(event)=>{
  event.preventDefault();
+ clearError();
+
  const email=document.getElementById('loginEmail').value.trim();
  const password=document.getElementById('loginPassword').value;
- const errorBox=document.getElementById('loginError');
 
- errorBox.textContent='';
+ const button=event.submitter;
+ button.disabled=true;
+ button.textContent='Logging in...';
 
  try{
   await signInWithEmailAndPassword(auth,email,password);
-  toast('Login successful!');
-  showAuthView('account');
+  notify('You are now logged in.');
+  window.closeAuthModal();
  }catch(error){
-  errorBox.textContent=friendlyError(error);
+  showError(authMessage(error));
+ }finally{
+  button.disabled=false;
+  button.textContent='Log in';
  }
 });
 
-window.googleLogin=async function(){
+window.handleGoogleAuth=async()=>{
+ clearError();
+
  try{
   await signInWithPopup(auth,googleProvider);
-  toast('Google login successful!');
-  showAuthView('account');
+  notify('Google sign-in successful.');
+  window.closeAuthModal();
  }catch(error){
-  document.getElementById('loginError').textContent=friendlyError(error);
-  document.getElementById('signupError').textContent=friendlyError(error);
+  showError(authMessage(error));
  }
 };
 
-window.forgotPassword=async function(){
+window.handleForgotPassword=async()=>{
+ clearError();
+
  const email=document.getElementById('loginEmail').value.trim();
 
  if(!email){
-  document.getElementById('loginError').textContent='Please enter your email address first.';
+  showError('Enter your email address first, then select Forgot password.');
   return;
  }
 
  try{
   await sendPasswordResetEmail(auth,email);
-  document.getElementById('loginError').textContent='Password reset email sent. Check your inbox.';
-  document.getElementById('loginError').className='auth-success';
+  showError('Password reset email sent. Check your inbox and spam folder.');
+  errorBox.style.background='#f0fff6';
+  errorBox.style.borderColor='#cdeedd';
+  errorBox.style.color='#14734e';
  }catch(error){
-  document.getElementById('loginError').textContent=friendlyError(error);
+  showError(authMessage(error));
  }
 };
 
-window.logoutUser=async function(){
+window.handleLogout=async()=>{
+ clearError();
+
  try{
   await signOut(auth);
-  toast('You have been logged out.');
-  closeAuthModal();
+  window.closeAuthModal();
+  notify('You have been logged out.');
  }catch(error){
-  toast(friendlyError(error));
+  showError(authMessage(error));
  }
 };
 
 onAuthStateChanged(auth,(user)=>{
- const button=document.getElementById('authHeaderButton');
+ currentUser=user;
+
+ const button=document.getElementById('authOpenBtn');
 
  if(user){
-  button.textContent=user.displayName||'My Account';
-  document.getElementById('accountName').textContent=user.displayName||'SkinSmart AI User';
-  document.getElementById('accountEmail').textContent=user.email||'';
+  const displayName=user.displayName||user.email?.split('@')[0]||'My account';
+
+  button.textContent=displayName.split(' ')[0]+' ▾';
+
+  document.getElementById('authUserName').textContent=displayName;
+  document.getElementById('authUserEmail').textContent=user.email||'';
  }else{
-  button.textContent='Log in ↗';
+  button.textContent='Sign up / Log in ↗';
  }
 });
 </script>
