@@ -105,7 +105,8 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 .auth-divider{display:flex;align-items:center;gap:10px;color:#9b94a7;font-size:11px;margin-top:14px}
 .auth-divider:before,.auth-divider:after{content:"";height:1px;background:var(--line);flex:1}
 .auth-account{padding:14px;background:#fff8fd;border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow-wrap:anywhere}
-.auth-account strong,.auth-account span{display:block}.auth-account span{font-size:13px;color:var(--muted);margin-top:5px}
+.auth-account strong,.auth-account span{display:block}
+.auth-account span{font-size:13px;color:var(--muted);margin-top:5px}
 @media(max-width:480px){.auth-modal{padding:22px 18px}.auth-modal h2{font-size:22px}}
 </style>
 </head>
@@ -153,7 +154,6 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div><h2>Discover your skin profile</h2><p>Use your camera for a live selfie or upload a photo.</p></div>
 <span class="badge">YOUCAM AI SKIN ANALYSIS</span>
 </div>
-
 <div class="workarea">
 <div class="card">
 <h3>📸 Live Face Scan</h3>
@@ -216,7 +216,6 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 </div>
 <div class="result" id="shadeResult" style="display:block">Selected lipstick family: <strong>Rose Pink</strong></div>
 </div>
-
 <div class="card">
 <h3>🎨 Foundation shade guide</h3>
 <p>Choose an undertone to explore.</p>
@@ -281,6 +280,7 @@ nav a:hover{background:#ffe4f2;color:#c71c70}
 <div class="auth-account"><strong id="authUserName">SkinSmart AI user</strong><span id="authUserEmail"></span></div>
 <button class="auth-submit" type="button" onclick="window.handleLogout()">Log out</button>
 </section>
+
 <div class="auth-error" id="authError" role="alert"></div>
 </div>
 </div>
@@ -293,483 +293,395 @@ const photoInput=document.getElementById('photo');
 let cameraStream=null;
 
 function toast(message){
- const t=document.getElementById('toast');
- t.textContent=message;t.style.display='block';
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>t.style.display='none',3500);
+const t=document.getElementById('toast');
+t.textContent=message;t.style.display='block';
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>t.style.display='none',3500);
 }
 
 function showPreview(dataUrl){
- const img=document.getElementById('preview');
- img.src=dataUrl;img.style.display='block';
+const img=document.getElementById('preview');
+img.src=dataUrl;img.style.display='block';
 }
 
 photoInput.addEventListener('change',()=>{
- const file=photoInput.files[0];if(!file)return;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-  toast('Please choose a JPG, PNG or WEBP image.');
-  photoInput.value='';return;
- }
- const reader=new FileReader();
- reader.onload=e=>showPreview(e.target.result);
- reader.readAsDataURL(file);
+const file=photoInput.files[0];if(!file)return;
+if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+toast('Please choose a JPG, PNG or WEBP image.');
+photoInput.value='';return;
+}
+const reader=new FileReader();
+reader.onload=e=>showPreview(e.target.result);
+reader.readAsDataURL(file);
 });
 
 async function startCamera(){
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-   throw new Error('Camera access needs HTTPS and a modern browser.');
-  }
-  stopCamera();
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},
-   audio:false
-  });
-  const video=document.getElementById('camera');
-  video.srcObject=cameraStream;
-  video.style.display='block';
-  document.getElementById('captureBtn').style.display='inline-block';
-  await video.play();
-  toast('Camera ready. Keep your face centred.');
- }catch(error){
-  toast('Could not open camera: '+error.message);
- }
+try{
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+throw new Error('Camera access needs HTTPS and a modern browser.');
+}
+stopCamera();
+cameraStream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},
+audio:false
+});
+const video=document.getElementById('camera');
+video.srcObject=cameraStream;
+video.style.display='block';
+document.getElementById('captureBtn').style.display='inline-block';
+await video.play();
+toast('Camera ready. Keep your face centred.');
+}catch(error){toast('Could not open camera: '+error.message);}
 }
 
 function stopCamera(){
- if(cameraStream){
-  cameraStream.getTracks().forEach(track=>track.stop());
-  cameraStream=null;
- }
- const video=document.getElementById('camera');
- if(video){video.srcObject=null;video.style.display='none';}
- const btn=document.getElementById('captureBtn');
- if(btn)btn.style.display='none';
+if(cameraStream){
+cameraStream.getTracks().forEach(track=>track.stop());
+cameraStream=null;
+}
+const video=document.getElementById('camera');
+if(video){video.srcObject=null;video.style.display='none';}
+const btn=document.getElementById('captureBtn');
+if(btn)btn.style.display='none';
 }
 
 function capturePhoto(){
- const video=document.getElementById('camera');
- if(!cameraStream||!video.videoWidth){
-  toast('Open the camera first.');return;
- }
- const canvas=document.getElementById('captureCanvas');
- const maxSide=1600;
- const scale=Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
- canvas.width=Math.round(video.videoWidth*scale);
- canvas.height=Math.round(video.videoHeight*scale);
- const ctx=canvas.getContext('2d');
- ctx.translate(canvas.width,0);ctx.scale(-1,1);
- ctx.drawImage(video,0,0,canvas.width,canvas.height);
- const dataUrl=canvas.toDataURL('image/jpeg',0.86);
- showPreview(dataUrl);
- canvas.toBlob(blob=>{
-  if(!blob){toast('Could not capture photo.');return;}
-  const file=new File([blob],'skinsmart-selfie.jpg',{type:'image/jpeg'});
-  const transfer=new DataTransfer();
-  transfer.items.add(file);
-  photoInput.files=transfer.files;
-  stopCamera();
-  toast('Selfie captured. Press Analyse my skin.');
- },'image/jpeg',0.86);
+const video=document.getElementById('camera');
+if(!cameraStream||!video.videoWidth){toast('Open the camera first.');return;}
+const canvas=document.getElementById('captureCanvas');
+const maxSide=1600;
+const scale=Math.min(1,maxSide/Math.max(video.videoWidth,video.videoHeight));
+canvas.width=Math.round(video.videoWidth*scale);
+canvas.height=Math.round(video.videoHeight*scale);
+const ctx=canvas.getContext('2d');
+ctx.translate(canvas.width,0);ctx.scale(-1,1);
+ctx.drawImage(video,0,0,canvas.width,canvas.height);
+const dataUrl=canvas.toDataURL('image/jpeg',0.86);
+showPreview(dataUrl);
+canvas.toBlob(blob=>{
+if(!blob){toast('Could not capture photo.');return;}
+const file=new File([blob],'skinsmart-selfie.jpg',{type:'image/jpeg'});
+const transfer=new DataTransfer();
+transfer.items.add(file);
+photoInput.files=transfer.files;
+stopCamera();
+toast('Selfie captured. Press Analyse my skin.');
+},'image/jpeg',0.86);
 }
 
 async function fileToBase64(file){
- return await new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onload=()=>resolve(String(reader.result).split(',')[1]);
-  reader.onerror=()=>reject(new Error('Could not read the selected image.'));
-  reader.readAsDataURL(file);
- });
+return await new Promise((resolve,reject)=>{
+const reader=new FileReader();
+reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+reader.onerror=()=>reject(new Error('Could not read the selected image.'));
+reader.readAsDataURL(file);
+});
 }
 
-/* FIXED YOUCAM API CONNECTION */
 async function analyzePhoto(){
- const file=photoInput.files[0];
-
- if(!file){
-  toast('Capture a selfie or choose a photo first.');
-  return;
- }
-
- if(file.size>8*1024*1024){
-  toast('Please choose an image smaller than 8 MB.');
-  return;
- }
-
- const resultBox=document.getElementById('result');
- resultBox.style.display='block';
- resultBox.textContent='Uploading photo and starting YouCam AI analysis...';
-
- try{
-  const image_base64=await fileToBase64(file);
-
-  /* Worker expects JSON: image_base64 and mime_type */
-  const response=await fetch(API_BASE+'/analyze',{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({
-    image_base64:image_base64,
-    mime_type:file.type
-   })
-  });
-
-  const data=await response.json();
-
-  if(!response.ok){
-   throw new Error(data.message||data.error||'Could not start analysis.');
-  }
-
-  if(!data.task_id){
-   throw new Error(data.message||'Task ID was not returned.');
-  }
-
-  resultBox.textContent='YouCam AI is analysing your photo. Please wait...';
-
-  let finalResult=null;
-  let finished=false;
-
-  /* Check analysis result using the Worker result route */
-  for(let attempt=0;attempt<30;attempt++){
-   await new Promise(resolve=>setTimeout(resolve,3000));
-
-   const pollResponse=await fetch(
-    API_BASE+'/result?task_id='+encodeURIComponent(data.task_id)
-   );
-
-   const pollData=await pollResponse.json();
-
-   if(!pollResponse.ok){
-    throw new Error(pollData.message||pollData.error||'Could not get analysis result.');
-   }
-
-   finalResult=pollData;
-
-   const status=String(
-    pollData.task_status||
-    pollData.data?.task_status||
-    pollData.status||
-    ''
-   ).toLowerCase();
-
-   if(['success','completed','completed_success'].includes(status)){
-    finished=true;
-    break;
-   }
-
-   if(['error','failed','completed_error'].includes(status)){
-    throw new Error(pollData.message||pollData.error||'YouCam analysis failed. Try another photo.');
-   }
-  }
-
-  if(!finished){
-   throw new Error('Analysis is taking longer than expected. Please try again.');
-  }
-
-  renderAnalysis(finalResult);
-
- }catch(error){
-  resultBox.innerHTML='';
-
-  const heading=document.createElement('strong');
-  heading.textContent='Skin analysis could not be completed.';
-
-  const message=document.createElement('p');
-  message.textContent=error.message+' Please check that the Cloudflare Worker is deployed and YOUCAM_API_KEY is saved as a secret.';
-
-  resultBox.append(heading,message);
- }
-
- resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+const file=photoInput.files[0];
+if(!file){toast('Capture a selfie or choose a photo first.');return;}
+if(file.size>8*1024*1024){toast('Please choose an image smaller than 8 MB.');return;}
+const resultBox=document.getElementById('result');
+resultBox.style.display='block';
+resultBox.textContent='Uploading photo and starting YouCam AI analysis...';
+try{
+const image_base64=await fileToBase64(file);
+const response=await fetch(API_BASE+'/analyze',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({image_base64:image_base64,mime_type:file.type})
+});
+const data=await response.json();
+if(!response.ok)throw new Error(data.message||data.error||'Could not start analysis.');
+if(!data.task_id)throw new Error(data.message||'Task ID was not returned.');
+resultBox.textContent='YouCam AI is analysing your photo. Please wait...';
+let finalResult=null;
+let finished=false;
+for(let attempt=0;attempt<30;attempt++){
+await new Promise(resolve=>setTimeout(resolve,3000));
+const pollResponse=await fetch(API_BASE+'/result?task_id='+encodeURIComponent(data.task_id));
+const pollData=await pollResponse.json();
+if(!pollResponse.ok)throw new Error(pollData.message||pollData.error||'Could not get analysis result.');
+finalResult=pollData;
+const status=String(pollData.task_status||pollData.data?.task_status||pollData.status||'').toLowerCase();
+if(['success','completed','completed_success'].includes(status)){finished=true;break;}
+if(['error','failed','completed_error'].includes(status)){
+throw new Error(pollData.message||pollData.error||'YouCam analysis failed. Try another photo.');
+}
+}
+if(!finished)throw new Error('Analysis is taking longer than expected. Please try again.');
+renderAnalysis(finalResult);
+}catch(error){
+resultBox.innerHTML='';
+const heading=document.createElement('strong');
+heading.textContent='Skin analysis could not be completed.';
+const message=document.createElement('p');
+message.textContent=error.message+' Please check that the Cloudflare Worker is deployed and YOUCAM_API_KEY is saved as a secret.';
+resultBox.append(heading,message);
+}
+resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 function renderAnalysis(data){
- const box=document.getElementById('result');
- box.innerHTML='';
-
- const heading=document.createElement('strong');
- heading.textContent='✨ YouCam AI Skin Analysis Result';
- box.appendChild(heading);
-
- const details=data.data?.results||data.results||data.data||data;
-
- const pre=document.createElement('pre');
- pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto';
- pre.textContent=JSON.stringify(details,null,2);
- box.appendChild(pre);
-
- const note=document.createElement('p');
- note.textContent='This result is for cosmetic skincare information only. It is not a medical diagnosis.';
- box.appendChild(note);
+const box=document.getElementById('result');
+box.innerHTML='';
+const heading=document.createElement('strong');
+heading.textContent='✨ YouCam AI Skin Analysis Result';
+box.appendChild(heading);
+const details=data.data?.results||data.results||data.data||data;
+const pre=document.createElement('pre');
+pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:420px;overflow:auto';
+pre.textContent=JSON.stringify(details,null,2);
+box.appendChild(pre);
+const note=document.createElement('p');
+note.textContent='This result is for cosmetic skincare information only. It is not a medical diagnosis.';
+box.appendChild(note);
 }
 
 function recommend(){
- const skin=document.getElementById('skin').value;
- const concern=document.getElementById('concern').value;
- const budget=Number(document.getElementById('budget').value);
- let message='';
-
- if(skin==='Not sure')message='Consider a gentle, fragrance-free cleanser and observe how your skin feels after washing.';
- else if(skin==='Sensitive')message='Explore gentle, fragrance-free products and patch-test new products.';
- else if(skin==='Dry')message='Explore gentle cleansers and moisturisers with hydrating ingredients such as glycerin or ceramides.';
- else if(skin==='Oily')message='Explore gentle cleansers and lightweight moisturisers. Avoid harsh over-washing.';
- else if(skin==='Combination')message='Explore a gentle cleanser and lightweight moisturiser.';
- else message='Explore a gentle cleanser, moisturiser and daily broad-spectrum sunscreen.';
-
- const budgetText=budget===2000?'Flexible':'Up to ₹'+budget;
- const box=document.getElementById('result');
-
- box.innerHTML=message+'<br><br><strong>Your concern:</strong> '+concern+
- '<br><strong>Budget:</strong> '+budgetText+
- '<br><br>These are general suggestions, not a diagnosis or guaranteed product match.';
-
- box.style.display='block';
- box.scrollIntoView({behavior:'smooth',block:'nearest'});
+const skin=document.getElementById('skin').value;
+const concern=document.getElementById('concern').value;
+const budget=Number(document.getElementById('budget').value);
+let message='';
+if(skin==='Not sure')message='Consider a gentle, fragrance-free cleanser and observe how your skin feels after washing.';
+else if(skin==='Sensitive')message='Explore gentle, fragrance-free products and patch-test new products.';
+else if(skin==='Dry')message='Explore gentle cleansers and moisturisers with hydrating ingredients such as glycerin or ceramides.';
+else if(skin==='Oily')message='Explore gentle cleansers and lightweight moisturisers. Avoid harsh over-washing.';
+else if(skin==='Combination')message='Explore a gentle cleanser and lightweight moisturiser.';
+else message='Explore a gentle cleanser, moisturiser and daily broad-spectrum sunscreen.';
+const budgetText=budget===2000?'Flexible':'Up to ₹'+budget;
+const box=document.getElementById('result');
+box.innerHTML=message+'<br><br><strong>Your concern:</strong> '+concern+'<br><strong>Budget:</strong> '+budgetText+'<br><br>These are general suggestions, not a diagnosis or guaranteed product match.';
+box.style.display='block';
+box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 document.querySelectorAll('#lipshades .shade').forEach(button=>{
- button.addEventListener('click',()=>{
-  document.querySelectorAll('#lipshades .shade').forEach(item=>item.classList.remove('selected'));
-  button.classList.add('selected');
-  document.getElementById('shadeResult').textContent='Selected lipstick family: '+button.dataset.name;
- });
+button.addEventListener('click',()=>{
+document.querySelectorAll('#lipshades .shade').forEach(item=>item.classList.remove('selected'));
+button.classList.add('selected');
+document.getElementById('shadeResult').textContent='Selected lipstick family: '+button.dataset.name;
+});
 });
 
 function showUndertone(){
- const value=document.getElementById('undertone').value;
-
- const tips={
-  Warm:'Try comparing warm/golden shade families in natural light.',
-  Cool:'Try comparing cool/pink shade families in natural light.',
-  Neutral:'Try comparing neutral shade families in natural light.',
-  Unsure:'Try swatching a few undertones along your jawline in natural light.'
- };
-
- document.getElementById('undertoneResult').textContent=tips[value];
+const value=document.getElementById('undertone').value;
+const tips={
+Warm:'Try comparing warm/golden shade families in natural light.',
+Cool:'Try comparing cool/pink shade families in natural light.',
+Neutral:'Try comparing neutral shade families in natural light.',
+Unsure:'Try swatching a few undertones along your jawline in natural light.'
+};
+document.getElementById('undertoneResult').textContent=tips[value];
 }
 </script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
 import {
- getAuth, setPersistence, browserLocalPersistence,
- createUserWithEmailAndPassword, signInWithEmailAndPassword,
- GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail,
- updateProfile, onAuthStateChanged, signOut
+getAuth,setPersistence,browserLocalPersistence,
+createUserWithEmailAndPassword,signInWithEmailAndPassword,
+GoogleAuthProvider,signInWithPopup,sendPasswordResetEmail,
+updateProfile,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
+/* Firebase configuration */
 const firebaseConfig = {
- apiKey: AIzaSyD3GTE5QKRbEPllYBw0wm_LKGujw6c4Pxg
- authDomain: "skinsmart-ai-b41a0.firebaseapp.com",
- projectId: "skinsmart-ai-b41a0",
- storageBucket: "skinsmart-ai-b41a0.firebasestorage.app",
- messagingSenderId: "886537581460",
- appId: "1:886537581460:web:3daa54826767af68ad9581",
- measurementId: "G-TCZWX8NN4C"
+apiKey: "AIzaSyD3GTE5QKRbEPllYBw0wm_LKGujw6c4Pxg",
+authDomain: "skinsmart-ai-b41a0.firebaseapp.com",
+projectId: "skinsmart-ai-b41a0",
+storageBucket: "skinsmart-ai-b41a0.firebasestorage.app",
+messagingSenderId: "886537581460",
+appId: "1:886537581460:web:3daa54826767af68ad9581",
+measurementId: "G-TCZWX8NN4C"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
-const overlay = document.getElementById('authOverlay');
-const errorBox = document.getElementById('authError');
-let currentUser = null;
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const googleProvider=new GoogleAuthProvider();
+const overlay=document.getElementById('authOverlay');
+const errorBox=document.getElementById('authError');
+let currentUser=null;
 
 function showError(message){
- errorBox.textContent=message;
- errorBox.style.display='block';
+errorBox.textContent=message;
+errorBox.style.display='block';
+errorBox.style.background='#fff0f0';
+errorBox.style.borderColor='#ffd0d0';
+errorBox.style.color='#a12828';
 }
 
 function clearError(){
- errorBox.textContent='';
- errorBox.style.display='none';
+errorBox.textContent='';
+errorBox.style.display='none';
 }
 
 function authMessage(error){
- const code=error?.code||'';
-
- const messages={
-  'auth/email-already-in-use':'This email is already registered. Please log in.',
-  'auth/invalid-email':'Please enter a valid email address.',
-  'auth/weak-password':'Password must be at least 6 characters.',
-  'auth/invalid-credential':'Email or password is incorrect.',
-  'auth/user-not-found':'No account found with this email.',
-  'auth/wrong-password':'Email or password is incorrect.',
-  'auth/popup-closed-by-user':'Google sign-in was cancelled.',
-  'auth/popup-blocked':'Your browser blocked the Google sign-in popup. Allow popups and try again.',
-  'auth/unauthorized-domain':'This website domain is not authorised in Firebase Authentication settings.'
- };
-
- return messages[code]||error?.message||'Something went wrong. Please try again.';
+const code=error?.code||'';
+const messages={
+'auth/email-already-in-use':'This email is already registered. Please log in.',
+'auth/invalid-email':'Please enter a valid email address.',
+'auth/weak-password':'Password must be at least 6 characters.',
+'auth/invalid-credential':'Email or password is incorrect.',
+'auth/user-not-found':'No account found with this email.',
+'auth/wrong-password':'Email or password is incorrect.',
+'auth/popup-closed-by-user':'Google sign-in was cancelled.',
+'auth/popup-blocked':'Your browser blocked the Google sign-in popup. Allow popups and try again.',
+'auth/unauthorized-domain':'This website domain is not authorised in Firebase Authentication settings.',
+'auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Firebase API key is invalid. Check the key in Google Cloud.'
+};
+return messages[code]||error?.message||'Something went wrong. Please try again.';
 }
 
 function notify(message){
- const t=document.getElementById('toast');
-
- if(t){
-  t.textContent=message;
-  t.style.display='block';
-  clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>t.style.display='none',3500);
- }
+const t=document.getElementById('toast');
+if(t){
+t.textContent=message;
+t.style.display='block';
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>t.style.display='none',3500);
+}
 }
 
 window.openAuthModal=()=>{
- clearError();
- overlay.classList.add('open');
-
- if(currentUser)window.showAuthView('account');
- else window.showAuthView('signup');
+clearError();
+overlay.classList.add('open');
+if(currentUser)window.showAuthView('account');
+else window.showAuthView('signup');
 };
 
 window.closeAuthModal=()=>overlay.classList.remove('open');
 
 window.showAuthView=(view)=>{
- clearError();
-
- document.getElementById('authSignupView').style.display=view==='signup'?'block':'none';
- document.getElementById('authLoginView').style.display=view==='login'?'block':'none';
- document.getElementById('authAccountView').style.display=view==='account'?'block':'none';
+clearError();
+document.getElementById('authSignupView').style.display=view==='signup'?'block':'none';
+document.getElementById('authLoginView').style.display=view==='login'?'block':'none';
+document.getElementById('authAccountView').style.display=view==='account'?'block':'none';
 };
 
 try{
- await setPersistence(auth,browserLocalPersistence);
+await setPersistence(auth,browserLocalPersistence);
 }catch(error){
- console.error('Firebase persistence setup:',error);
+console.error('Firebase persistence setup:',error);
 }
 
 document.getElementById('authSignupForm').addEventListener('submit',async(event)=>{
- event.preventDefault();
- clearError();
+event.preventDefault();
+clearError();
 
- const name=document.getElementById('signupName').value.trim();
- const email=document.getElementById('signupEmail').value.trim();
- const password=document.getElementById('signupPassword').value;
- const confirm=document.getElementById('signupConfirm').value;
+const name=document.getElementById('signupName').value.trim();
+const email=document.getElementById('signupEmail').value.trim();
+const password=document.getElementById('signupPassword').value;
+const confirm=document.getElementById('signupConfirm').value;
 
- if(!name){
-  showError('Please enter your full name.');
-  return;
- }
+if(!name){showError('Please enter your full name.');return;}
+if(password!==confirm){showError('Passwords do not match.');return;}
+if(password.length<6){showError('Password must be at least 6 characters.');return;}
 
- if(password!==confirm){
-  showError('Passwords do not match.');
-  return;
- }
+const button=event.submitter;
+button.disabled=true;
+button.textContent='Creating account...';
 
- if(password.length<6){
-  showError('Password must be at least 6 characters.');
-  return;
- }
-
- const button=event.submitter;
- button.disabled=true;
- button.textContent='Creating account...';
-
- try{
-  const credential=await createUserWithEmailAndPassword(auth,email,password);
-  await updateProfile(credential.user,{displayName:name});
-  notify('Your SkinSmart AI account has been created.');
-  window.closeAuthModal();
- }catch(error){
-  showError(authMessage(error));
- }finally{
-  button.disabled=false;
-  button.textContent='Create account';
- }
+try{
+const credential=await createUserWithEmailAndPassword(auth,email,password);
+await updateProfile(credential.user,{displayName:name});
+notify('Your SkinSmart AI account has been created.');
+window.closeAuthModal();
+}catch(error){
+showError(authMessage(error));
+}finally{
+button.disabled=false;
+button.textContent='Create account';
+}
 });
 
 document.getElementById('authLoginForm').addEventListener('submit',async(event)=>{
- event.preventDefault();
- clearError();
+event.preventDefault();
+clearError();
 
- const email=document.getElementById('loginEmail').value.trim();
- const password=document.getElementById('loginPassword').value;
+const email=document.getElementById('loginEmail').value.trim();
+const password=document.getElementById('loginPassword').value;
+const button=event.submitter;
 
- const button=event.submitter;
- button.disabled=true;
- button.textContent='Logging in...';
+button.disabled=true;
+button.textContent='Logging in...';
 
- try{
-  await signInWithEmailAndPassword(auth,email,password);
-  notify('You are now logged in.');
-  window.closeAuthModal();
- }catch(error){
-  showError(authMessage(error));
- }finally{
-  button.disabled=false;
-  button.textContent='Log in';
- }
+try{
+await signInWithEmailAndPassword(auth,email,password);
+notify('You are now logged in.');
+window.closeAuthModal();
+}catch(error){
+showError(authMessage(error));
+}finally{
+button.disabled=false;
+button.textContent='Log in';
+}
 });
 
 window.handleGoogleAuth=async()=>{
- clearError();
-
- try{
-  await signInWithPopup(auth,googleProvider);
-  notify('Google sign-in successful.');
-  window.closeAuthModal();
- }catch(error){
-  showError(authMessage(error));
- }
+clearError();
+try{
+await signInWithPopup(auth,googleProvider);
+notify('Google sign-in successful.');
+window.closeAuthModal();
+}catch(error){
+showError(authMessage(error));
+}
 };
 
 window.handleForgotPassword=async()=>{
- clearError();
+clearError();
+const email=document.getElementById('loginEmail').value.trim();
 
- const email=document.getElementById('loginEmail').value.trim();
+if(!email){
+showError('Enter your email address first, then select Forgot password.');
+return;
+}
 
- if(!email){
-  showError('Enter your email address first, then select Forgot password.');
-  return;
- }
-
- try{
-  await sendPasswordResetEmail(auth,email);
-  showError('Password reset email sent. Check your inbox and spam folder.');
-  errorBox.style.background='#f0fff6';
-  errorBox.style.borderColor='#cdeedd';
-  errorBox.style.color='#14734e';
- }catch(error){
-  showError(authMessage(error));
- }
+try{
+await sendPasswordResetEmail(auth,email);
+errorBox.textContent='Password reset email sent. Check your inbox and spam folder.';
+errorBox.style.display='block';
+errorBox.style.background='#f0fff6';
+errorBox.style.borderColor='#cdeedd';
+errorBox.style.color='#14734e';
+}catch(error){
+showError(authMessage(error));
+}
 };
 
 window.handleLogout=async()=>{
- clearError();
-
- try{
-  await signOut(auth);
-  window.closeAuthModal();
-  notify('You have been logged out.');
- }catch(error){
-  showError(authMessage(error));
- }
+clearError();
+try{
+await signOut(auth);
+window.closeAuthModal();
+notify('You have been logged out.');
+}catch(error){
+showError(authMessage(error));
+}
 };
 
 onAuthStateChanged(auth,(user)=>{
- currentUser=user;
+currentUser=user;
+const button=document.getElementById('authOpenBtn');
 
- const button=document.getElementById('authOpenBtn');
-
- if(user){
-  const displayName=user.displayName||user.email?.split('@')[0]||'My account';
-
-  button.textContent=displayName.split(' ')[0]+' ▾';
-
-  document.getElementById('authUserName').textContent=displayName;
-  document.getElementById('authUserEmail').textContent=user.email||'';
- }else{
-  button.textContent='Sign up / Log in ↗';
- }
+if(user){
+const displayName=user.displayName||user.email?.split('@')[0]||'My account';
+button.textContent=displayName.split(' ')[0]+' ▾';
+document.getElementById('authUserName').textContent=displayName;
+document.getElementById('authUserEmail').textContent=user.email||'';
+}else{
+button.textContent='Sign up / Log in ↗';
+}
 });
 </script>
 
 <!-- Cloudflare Web Analytics -->
 <script
- defer
- src="https://static.cloudflareinsights.com/beacon.min.js"
- data-cf-beacon='{"token": "2f0c980de68e4f9c82910f8b916dc3d1"}'>
+defer
+src="https://static.cloudflareinsights.com/beacon.min.js"
+data-cf-beacon='{"token": "2f0c980de68e4f9c82910f8b916dc3d1"}'>
 </script>
 <!-- End Cloudflare Web Analytics -->
 
